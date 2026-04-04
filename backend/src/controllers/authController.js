@@ -3,7 +3,7 @@ import { asyncHandler } from "../middleware/asyncHandler.js";
 import { ApiError } from "../utils/apiError.js";
 import { sendSuccess } from "../utils/apiResponse.js";
 import { User } from "../models/User.js";
-import { generateOtp, sendOtpEmail } from "../utils/otp.js";
+import { generateOtp, isOtpEmailConfigured, sendOtpEmail } from "../utils/otp.js";
 import { deleteOtpPayload, getOtpPayload, saveOtpPayload } from "../utils/otpStore.js";
 import { env } from "../config/env.js";
 import { isCollegeEmail } from "../utils/validation.js";
@@ -55,21 +55,29 @@ export const sendRegistrationOtp = asyncHandler(async (req, res) => {
   };
 
   await saveOtpPayload(normalizedEmail, payload);
-  try {
-    await sendOtpEmail(normalizedEmail, otp);
-  } catch (error) {
+  const canSendOtpEmail = isOtpEmailConfigured();
+  const devOtp = env.nodeEnv !== "production" && !canSendOtpEmail ? otp : undefined;
+
+  if (canSendOtpEmail) {
     try {
-      await deleteOtpPayload(normalizedEmail);
-    } catch {
-      // No-op cleanup failure to preserve original email delivery error.
+      await sendOtpEmail(normalizedEmail, otp);
+    } catch (error) {
+      try {
+        await deleteOtpPayload(normalizedEmail);
+      } catch {
+        // No-op cleanup failure to preserve original email delivery error.
+      }
+      throw error;
     }
-    throw error;
+  } else if (devOtp) {
+    console.warn(`[DEV OTP] ${normalizedEmail}: ${devOtp}`);
   }
 
   return sendSuccess(res, 200, "OTP sent successfully", {
     email: normalizedEmail,
     expiresIn: env.otpTtlSeconds,
     resendAfter: env.otpResendSeconds,
+    ...(devOtp ? { devOtp, delivery: "development-fallback" } : {}),
   });
 });
 

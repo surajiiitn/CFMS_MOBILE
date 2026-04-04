@@ -4,6 +4,14 @@ import { ApiError } from "./apiError.js";
 
 const RESEND_API_URL = "https://api.resend.com/emails";
 
+const hasConfiguredEmailFrom = () =>
+  Boolean(env.emailFrom) && !env.emailFrom.includes("your-domain.com");
+
+export const isOtpEmailConfigured = () => {
+  if (env.emailProvider !== "resend") return false;
+  return Boolean(env.resendApiKey) && env.resendApiKey !== "xyz" && hasConfiguredEmailFrom();
+};
+
 const escapeHtml = (input) =>
   input
     .replace(/&/g, "&amp;")
@@ -37,7 +45,7 @@ const buildOtpEmailTemplate = (otp) => {
 };
 
 const sendWithResend = async (email, otp) => {
-  if (!env.resendApiKey || !env.emailFrom) {
+  if (!isOtpEmailConfigured()) {
     throw new ApiError(500, "Email provider is not configured. Set RESEND_API_KEY and EMAIL_FROM.");
   }
 

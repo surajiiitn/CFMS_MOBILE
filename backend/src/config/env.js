@@ -105,7 +105,7 @@ export const isAllowedOrigin = (origin) => {
 
 export const env = {
   nodeEnv: process.env.NODE_ENV || "development",
-  port: Number(process.env.PORT || 5000),
+  port: Number(process.env.PORT || 5050),
   host: process.env.HOST || "0.0.0.0",
   mongoUri: process.env.MONGODB_URI,
   jwtSecret: process.env.JWT_SECRET,

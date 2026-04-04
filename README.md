@@ -1,20 +1,20 @@
 # CFMS (Campus Freelance Management System)
 
-Full-stack platform for campus micro-jobs where students can post tasks, submit proposals, collaborate in real-time workspaces, and complete deliveries with review flow.
+Full-stack campus freelancing platform with an Expo React Native mobile app and an Express + MongoDB backend. Students can post jobs, submit proposals, collaborate in real-time workspaces, and close projects with review flow.
 
 ## Tech Stack
 
-- Frontend: React, Vite, TypeScript, Tailwind, React Query, Socket.IO client
+- Mobile app: React Native, Expo, TypeScript, React Navigation, Socket.IO client
 - Backend: Node.js, Express, MongoDB (Mongoose), Redis, Socket.IO
-- Auth: JWT + OTP email verification (Resend)
+- Auth: JWT + OTP email verification
 
 ## Repository Structure
 
 ```text
 CFMS/
-├── backend/   # Express API + Socket server
-├── frontend/  # React web app
-└── README.md  # Main project guide
+├── backend/  # Express API + Socket server
+├── mobile/   # Expo React Native app
+└── README.md
 ```
 
 ## Core Features
@@ -25,109 +25,99 @@ CFMS/
 - Real-time workspace chat and status events via Socket.IO
 - Submission + approval lifecycle and ratings
 - Notifications and dashboard analytics
-- Frontend backend-health monitoring with reconnect-aware UI status
+- Mobile connection health monitoring with reconnect-aware UI status
 
 ## Prerequisites
 
 - Node.js 18+
 - npm 9+
 - MongoDB running locally or remotely
-- Redis (recommended; app falls back to in-memory OTP store if Redis is unavailable)
+- Redis recommended; backend falls back to in-memory OTP store if Redis is unavailable
+- Expo Go or an Android/iOS simulator for mobile testing
 
 ## Quick Start
 
-1. Clone and open the repository
-
-```bash
-git clone <your-repo-url>
-cd CFMS
-```
-
-2. Configure backend environment
+1. Configure backend environment
 
 ```bash
 cp backend/.env.example backend/.env
 ```
 
-Update `backend/.env` at minimum:
+At minimum set:
 
 - `MONGODB_URI`
 - `JWT_SECRET`
 - `RESEND_API_KEY`
 - `EMAIL_FROM`
 
-3. Configure frontend environment
+2. Configure mobile environment
 
 ```bash
-cp frontend/.env.example frontend/.env
+cp mobile/.env.example mobile/.env
 ```
 
-Default values usually work locally:
+Set `EXPO_PUBLIC_API_URL` and `EXPO_PUBLIC_SOCKET_URL` to your backend address.
 
-```env
-VITE_API_URL=http://localhost:5000/api
-VITE_SOCKET_URL=http://localhost:5000
-```
+- Android emulator can use `http://10.0.2.2:5050`
+- iOS simulator can use `http://127.0.0.1:5050`
+- Physical devices should use your machine's LAN IP, for example `http://192.168.1.50:5050`
 
-4. Install dependencies
+3. Install dependencies
 
 ```bash
 cd backend && npm install
-cd ../frontend && npm install
+cd ../mobile && npm install
 ```
 
-5. Run both services (two terminals)
-
-Terminal 1 (backend):
+4. Run backend
 
 ```bash
 cd backend
 npm run dev
 ```
 
-Terminal 2 (frontend):
+5. Run mobile app
 
 ```bash
-cd frontend
-npm run dev
+cd mobile
+npm start
 ```
 
-6. Open app
-
-- Frontend: `http://localhost:8080`
-- Backend health: `http://localhost:5000/api/health`
+Then open the app in Expo Go, Android emulator, or iOS simulator.
 
 ## Scripts
 
-### Backend (`backend/package.json`)
+### Backend
 
 - `npm run dev` - start with nodemon
 - `npm start` - start production server
 
-### Frontend (`frontend/package.json`)
+### Mobile
 
-- `npm run dev` - start Vite dev server
-- `npm run build` - production build
-- `npm run preview` - preview production build
-- `npm run lint` - run ESLint
-- `npm run test` - run Vitest
+- `npm start` - start Expo dev server
+- `npm run android` - open Android target
+- `npm run ios` - open iOS target
+- `npm run web` - run Expo web preview
+- `npm run typecheck` - TypeScript validation
 
 ## Environment Notes
 
-- Backend API base path: `/api`
-- Socket server runs on backend host/port
-- `ALLOWED_ORIGIN` supports comma-separated origins
-- In development, private-network origins are accepted automatically for LAN testing
-- If backend is unreachable, frontend shows connection status and retries GET requests for transient failures
+- Backend API base path is `/api`
+- Socket server runs on the backend host/port
+- Mobile app reads:
+  - `EXPO_PUBLIC_API_URL`
+  - `EXPO_PUBLIC_SOCKET_URL`
+- If Expo env vars are omitted, the app tries to infer the local development host automatically
 
 ## Additional Docs
 
 - Backend details: `backend/README.md`
-- Frontend details: `frontend/README.md`
+- Mobile setup: `mobile/README.md`
 
 ## Troubleshooting
 
-- `Unable to reach backend`: verify backend is running and `VITE_API_URL` is correct.
-- OTP email not sending: ensure `RESEND_API_KEY` and `EMAIL_FROM` are valid in `backend/.env`.
-- CORS errors: update `ALLOWED_ORIGIN` in backend `.env` to include your frontend origin.
-- Mongo/Redis connection issues: confirm services are running and URLs in `.env` are reachable.
+- `Unable to reach backend`: verify backend is running and mobile env vars point to the correct host
+- OTP email not sending: ensure `RESEND_API_KEY` and `EMAIL_FROM` are valid in `backend/.env`
+- In local development without email credentials, the backend returns a development OTP and the mobile register screen displays it
+- Device cannot connect to backend: use your machine's LAN IP instead of `localhost`
+- Mongo/Redis issues: confirm services are running and URLs in `backend/.env` are reachable
